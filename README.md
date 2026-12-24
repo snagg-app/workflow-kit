@@ -321,7 +321,9 @@ branch (see below), and it must stay so. GitHub blocks `pull_request_target` in 
 by default (the run ends with `startup_failure`), so the repository needs an active Actions policy
 (Settings → Actions → Policies) that targets only `.github/workflows/renovate-regenerate.yml` and
 allows only the event `pull_request_target`
-([#1118](https://github.com/snagg-app/workflow-kit/issues/1118)). The job runs
+([#1118](https://github.com/snagg-app/workflow-kit/issues/1118)). Any active policy also lifts GitHub's
+default block for the workflows it does not target (observed 2026-12-24), so review every new
+`pull_request_target` workflow as if nothing blocked it. The job runs
 `scripts/provider.mjs ponytail update` and `scripts/provider.mjs impeccable update` as needed, then the CI
 generators, pushes the result to the Renovate branch and approves the repository CI and CodeQL runs for the
 new head: a push with `GITHUB_TOKEN` makes GitHub create the `pull_request` runs but hold them as
