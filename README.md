@@ -317,7 +317,13 @@ skills are stale until regenerated. The workflow `Renovate regenerate` does that
 Renovate pull requests from this repository that change `.vendor/*`. It starts on
 `pull_request_target`, so GitHub loads the workflow from `main`: a branch cannot rewrite the
 definition that holds the write token. That is safe only because the job never runs code of the
-branch (see below), and it must stay so. The job runs
+branch (see below), and it must stay so. GitHub blocks `pull_request_target` in public repositories
+by default (the run ends with `startup_failure`), so the repository needs an active Actions policy
+(Settings → Actions → Policies) that targets only `.github/workflows/renovate-regenerate.yml` and
+allows only the event `pull_request_target`
+([#1118](https://github.com/snagg-app/workflow-kit/issues/1118)). Any active policy also lifts GitHub's
+default block for the workflows it does not target (observed 2026-12-24), so review every new
+`pull_request_target` workflow as if nothing blocked it. The job runs
 `scripts/provider.mjs ponytail update` and `scripts/provider.mjs impeccable update` as needed, then the CI
 generators, pushes the result to the Renovate branch and approves the repository CI and CodeQL runs for the
 new head: a push with `GITHUB_TOKEN` makes GitHub create the `pull_request` runs but hold them as
@@ -361,6 +367,5 @@ digests. A Renovate-only commit fails that check until the regenerated outputs a
 `conflicted`: the ruleset does not require up-to-date branches, and constant rebases after every
 `main` merge kept CI pending whenever Renovate checked, so the automerge never fired.
 
-Dependabot security updates use the same protected merge queue, including major updates.
-The metadata-only workflow never checks out pull-request code. The ruleset also requires
+Nothing merges Dependabot security updates automatically: a human merges them. The ruleset also requires
 CodeQL; GitHub secret scanning, push protection and private vulnerability reporting are enabled.
